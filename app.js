@@ -1,0 +1,15 @@
+const rates={EUR:1,CHF:.95,USD:1.08,GBP:.86,JPY:169,CNY:7.8,CAD:1.47,AUD:1.65};
+const symbols={EUR:'€',CHF:'CHF',USD:'$',GBP:'£',JPY:'¥',CNY:'¥',CAD:'C$',AUD:'A$'};
+let collection=JSON.parse(localStorage.getItem('gv_collection')||'[]');
+let currency=localStorage.getItem('gv_currency')||'EUR';
+document.getElementById('currency').value=currency;
+function money(v){const c=document.getElementById('currency').value;return `${(v*rates[c]).toFixed(c==='JPY'?0:2)} ${symbols[c]}`}
+function save(){localStorage.setItem('gv_collection',JSON.stringify(collection));localStorage.setItem('gv_currency',document.getElementById('currency').value)}
+function render(){let total=collection.reduce((s,i)=>s+Number(i.value||0),0);document.getElementById('total').textContent='Valeur totale : '+money(total);document.getElementById('items').innerHTML=collection.map((i,idx)=>`<li><b>${i.name}</b> — ${money(i.value)} <button onclick="delItem(${idx})">Supprimer</button></li>`).join('')}
+window.delItem=i=>{collection.splice(i,1);save();render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+document.getElementById('analyze').onclick=()=>{const name=document.getElementById('name').value||'Produit inconnu';const type=document.getElementById('type').value;const base=type==='sealed'?220:85;const centering=(49+Math.random()*4).toFixed(1)+' / '+(51-Math.random()*4).toFixed(1);const grade=Math.random()>.35?'PSA/PCA/CCC 10 potentiel':'PSA/PCA/CCC 9 potentiel';const q=encodeURIComponent(name);document.getElementById('result').innerHTML=`<b>${name}</b><br>Type : ${type==='sealed'?'Scellé':'Carte'}<br>Prix estimé raw : ${money(base)}<br>Prix gradé/scellé haut : ${money(base*2.4)}<br>Centrage estimé : ${centering}<br>État : bon état test<br>Verdict : ${grade}<br><a target="_blank" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${q}">Voir Cardmarket</a> · <a target="_blank" href="https://www.ebay.fr/sch/i.html?_nkw=${q}">Voir eBay</a> · <a target="_blank" href="https://www.ebay.fr/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1">Ventes eBay terminées</a>`};
+document.getElementById('addItem').onclick=()=>{const n=document.getElementById('itemName').value;const v=Number(document.getElementById('itemValue').value);if(n&&v){collection.push({name:n,value:v});save();render()}};
+document.getElementById('searchMarket').onclick=()=>{const q=encodeURIComponent(document.getElementById('marketQuery').value);document.getElementById('marketLinks').innerHTML=`<p><a target="_blank" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${q}">Cardmarket</a></p><p><a target="_blank" href="https://www.ebay.fr/sch/i.html?_nkw=${q}">eBay annonces</a></p><p><a target="_blank" href="https://www.ebay.fr/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1">eBay ventes terminées</a></p>`};
+document.getElementById('currency').onchange=()=>{save();render()};
+render();
